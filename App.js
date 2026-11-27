@@ -10,11 +10,9 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as DocumentPicker from "expo-document-picker";
-import { File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
-import { analisarPlanilha, resultadoParaXlsxBytes } from "./analisar";
+import { analisarPlanilha } from "./analisar";
 
-// Lê o arquivo escolhido sem depender das permissões do expo-file-system.
+// Lê o arquivo escolhido e devolve o conteúdo em base64.
 async function lerComoBase64(uri) {
   const resposta = await fetch(uri);
   const blob = await resposta.blob();
@@ -57,31 +55,6 @@ export default function App() {
     }
   }
 
-  async function exportar() {
-    if (!resultado) return;
-    try {
-      const arquivo = new File(Paths.cache, "resultado_pacientes.xlsx");
-      if (arquivo.exists) arquivo.delete();
-      arquivo.create();
-      arquivo.write(resultadoParaXlsxBytes(resultado));
-      const caminho = arquivo.uri;
-      if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert("Erro", "Compartilhamento indisponível neste aparelho.");
-        return;
-      }
-      await Sharing.shareAsync(caminho, {
-        mimeType:
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        dialogTitle: "Salvar resultado",
-      });
-    } catch (erro) {
-      Alert.alert(
-        "Erro ao exportar",
-        `Não foi possível salvar o resultado.\n\n${erro.message}`
-      );
-    }
-  }
-
   const soma = (campo) =>
     resultado ? resultado.reduce((acc, r) => acc + r[campo], 0) : 0;
 
@@ -96,13 +69,6 @@ export default function App() {
       <View style={s.botoes}>
         <TouchableOpacity style={s.botao} onPress={importar}>
           <Text style={s.botaoTexto}>📂 Importar</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[s.botao, !resultado && s.botaoOff]}
-          onPress={exportar}
-          disabled={!resultado}
-        >
-          <Text style={s.botaoTexto}>💾 Exportar</Text>
         </TouchableOpacity>
       </View>
 
@@ -152,7 +118,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 8,
   },
-  botaoOff: { backgroundColor: "#9ca3af" },
   botaoTexto: { color: "#fff", fontWeight: "600" },
   arquivo: { textAlign: "center", color: "#555", marginVertical: 10 },
   totais: { textAlign: "center", fontWeight: "bold", marginBottom: 10 },

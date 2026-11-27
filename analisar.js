@@ -69,17 +69,3 @@ export function analisarPlanilha(base64) {
 
   return resultado;
 }
-
-/** Gera um .xlsx (Uint8Array) a partir do resultado. */
-export function resultadoParaXlsxBytes(resultado) {
-  const dados = resultado.map((r) => ({
-    "Faixa etária": r.faixa,
-    Masculino: r.masculino,
-    Feminino: r.feminino,
-    Total: r.total,
-  }));
-  const ws = XLSX.utils.json_to_sheet(dados);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Resultado");
-  return new Uint8Array(XLSX.write(wb, { type: "array", bookType: "xlsx" }));
-}
